@@ -1430,6 +1430,7 @@ abstract final class RemoteConfigKeys {
   static const subscriptionManagementOpenError =
       'lbl_subscription_management_open_error';
   static const subscriptionExemptNote = 'lbl_subscription_exempt_note';
+
   /// F13-2 — hukuki metinlerin adresleri. Dile BAĞLI (`_tr`/`_en`): Egora
   /// Games sitesinde iki metnin de TR ve EN sürümleri ayrı URL'lerde
   /// yayınlanıyor, bu yüzden `cfg_` (dilden bağımsız) değil `lbl_` deseni
@@ -1440,12 +1441,10 @@ abstract final class RemoteConfigKeys {
   static const commonTermsNavLabel = 'lbl_common_terms_nav_label';
   static const commonPrivacyNavLabel = 'lbl_common_privacy_nav_label';
   static const commonLinkOpenError = 'lbl_common_link_open_error';
-  static const subscriptionRestoreButton =
-      'lbl_subscription_restore_button';
+  static const subscriptionRestoreButton = 'lbl_subscription_restore_button';
   static const subscriptionRestoreInProgress =
       'lbl_subscription_restore_in_progress';
-  static const subscriptionRestoreSuccess =
-      'lbl_subscription_restore_success';
+  static const subscriptionRestoreSuccess = 'lbl_subscription_restore_success';
   static const subscriptionRestoreEmpty = 'lbl_subscription_restore_empty';
   static const subscriptionRestoreError = 'lbl_subscription_restore_error';
 
@@ -1574,13 +1573,16 @@ abstract final class RemoteConfigKeys {
 
   static const eventsNotFoundError = 'lbl_events_not_found_error';
   static const eventsLoadError = 'lbl_events_load_error';
-  static const gymsThemesDeleteConfirmTitle = 'lbl_gyms_themes_delete_confirm_title';
-  static const gymsThemesDeleteConfirmBody = 'lbl_gyms_themes_delete_confirm_body';
-  static const gymsThemesDeleteConfirmCta = 'lbl_gyms_themes_delete_confirm_cta';
+  static const gymsThemesDeleteConfirmTitle =
+      'lbl_gyms_themes_delete_confirm_title';
+  static const gymsThemesDeleteConfirmBody =
+      'lbl_gyms_themes_delete_confirm_body';
+  static const gymsThemesDeleteConfirmCta =
+      'lbl_gyms_themes_delete_confirm_cta';
   static const gymsThemesDeleteBusyLabel = 'lbl_gyms_themes_delete_busy_label';
   static const gymsThemesDeleteError = 'lbl_gyms_themes_delete_error';
-  static const gymsThemesDeleteButtonLabel = 'lbl_gyms_themes_delete_button_label';
-
+  static const gymsThemesDeleteButtonLabel =
+      'lbl_gyms_themes_delete_button_label';
 }
 
 /// Firebase Remote Config'e tip güvenli erişim katmanı. `FirebaseRemoteConfig.instance`
@@ -2512,8 +2514,7 @@ class RemoteConfigService {
     'lbl_feedback_empty_month_label_tr': 'Bu ay hiç geri bildirim yok.',
     'lbl_feedback_empty_filter_label_tr': 'Bu puanda geri bildirim yok.',
     'lbl_trainers_add_trainer_name_hint_tr': 'Emre Kaya',
-    'lbl_trainers_self_trainer_toggle_title_tr':
-        'Kendimi antrenör olarak ekle',
+    'lbl_trainers_self_trainer_toggle_title_tr': 'Kendimi antrenör olarak ekle',
     'lbl_trainers_self_trainer_toggle_note_tr':
         'Salonda ders de veriyorsan seç — adın antrenör listelerinde '
         'çıkar, kendine seans ve grup dersi atayabilirsin. Telefon ve '
@@ -3392,8 +3393,7 @@ class RemoteConfigService {
     'lbl_feedback_empty_month_label_en': 'No feedback this month.',
     'lbl_feedback_empty_filter_label_en': 'No feedback with this rating.',
     'lbl_trainers_add_trainer_name_hint_en': 'John Smith',
-    'lbl_trainers_self_trainer_toggle_title_en':
-        'Add myself as a trainer',
+    'lbl_trainers_self_trainer_toggle_title_en': 'Add myself as a trainer',
     'lbl_trainers_self_trainer_toggle_note_en':
         'Choose this if you also coach — your name appears in trainer '
         'lists so you can assign sessions and group classes to yourself. '
@@ -3757,9 +3757,9 @@ class RemoteConfigService {
     'lbl_group_sessions_trainer_picker_title_en': 'Select trainers',
     'lbl_group_sessions_trainer_picker_title_tr': 'Antrenör seç',
     'lbl_sessions_create_generic_error_en':
-        'Couldn\'t create the session, try again.',
+        'Couldn\'t create the session. The selected member may be assigned to another trainer or may have no sessions left to schedule, or there may be a connection problem. Check and try again.',
     'lbl_sessions_create_generic_error_tr':
-        'Seans oluşturulamadı, tekrar dene.',
+        'Seans oluşturulamadı. Seçilen üye başka bir antrenöre bağlı olabilir, planlanabilir dersi kalmamış olabilir ya da bağlantıda bir sorun olabilir. Kontrol edip tekrar dene.',
     'lbl_sessions_skip_reason_insufficient_sessions_en': 'no sessions left',
     'lbl_sessions_skip_reason_insufficient_sessions_tr': 'seans hakkı bitti',
     'lbl_sessions_skip_reason_past_datetime_en': 'past date',
@@ -3774,14 +3774,17 @@ class RemoteConfigService {
     'lbl_events_load_error_en': 'Could not load the event, please try again.',
     'lbl_gyms_themes_delete_confirm_title_tr': 'Tema silinsin mi?',
     'lbl_gyms_themes_delete_confirm_title_en': 'Delete this theme?',
-    'lbl_gyms_themes_delete_confirm_body_tr': '{name} teması kayıtlı temalar arasından kaldırılacak. Bu işlem geri alınamaz.',
-    'lbl_gyms_themes_delete_confirm_body_en': '{name} will be removed from your saved themes. This cannot be undone.',
+    'lbl_gyms_themes_delete_confirm_body_tr':
+        '{name} teması kayıtlı temalar arasından kaldırılacak. Bu işlem geri alınamaz.',
+    'lbl_gyms_themes_delete_confirm_body_en':
+        '{name} will be removed from your saved themes. This cannot be undone.',
     'lbl_gyms_themes_delete_confirm_cta_tr': 'Evet, sil',
     'lbl_gyms_themes_delete_confirm_cta_en': 'Yes, delete',
     'lbl_gyms_themes_delete_busy_label_tr': 'Siliniyor…',
     'lbl_gyms_themes_delete_busy_label_en': 'Deleting…',
     'lbl_gyms_themes_delete_error_tr': 'Tema silinemedi, tekrar dene.',
-    'lbl_gyms_themes_delete_error_en': 'Could not delete the theme, please try again.',
+    'lbl_gyms_themes_delete_error_en':
+        'Could not delete the theme, please try again.',
     'lbl_gyms_themes_delete_button_label_tr': 'Temayı sil',
     'lbl_gyms_themes_delete_button_label_en': 'Delete theme',
   };

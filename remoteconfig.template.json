@@ -5586,13 +5586,13 @@
     },
     "lbl_sessions_create_generic_error_tr": {
       "defaultValue": {
-        "value": "Seans oluşturulamadı, tekrar dene."
+        "value": "Seans oluşturulamadı. Seçilen üye başka bir antrenöre bağlı olabilir, planlanabilir dersi kalmamış olabilir ya da bağlantıda bir sorun olabilir. Kontrol edip tekrar dene."
       },
       "valueType": "STRING"
     },
     "lbl_sessions_create_generic_error_en": {
       "defaultValue": {
-        "value": "Couldn't create the session, try again."
+        "value": "Couldn't create the session. The selected member may be assigned to another trainer or may have no sessions left to schedule, or there may be a connection problem. Check and try again."
       },
       "valueType": "STRING"
     },
