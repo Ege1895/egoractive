@@ -7,7 +7,7 @@ part of 'create_group_session_controller.dart';
 // **************************************************************************
 
 String _$createGroupSessionControllerHash() =>
-    r'244a58ca685b3f590e3cd809d994b4f56aacadbd';
+    r'0da69bf696e5606354b67d513d3142e661380c52';
 
 /// See also [CreateGroupSessionController].
 @ProviderFor(CreateGroupSessionController)

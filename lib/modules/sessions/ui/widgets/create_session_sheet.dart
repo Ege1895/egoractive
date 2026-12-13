@@ -1,8 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/remote_config/past_datetime_gate.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/remote_config/remote_config_service.dart';
 import '../../../../core/subscription/subscription_write_gate.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -12,6 +14,7 @@ import '../../../members/controller/admin_members_controller.dart';
 import '../../../members/domain/admin_member_summary.dart';
 import '../../../trainers/controller/admin_trainers_controller.dart';
 import '../../../trainers/domain/admin_trainer_summary.dart';
+import '../../domain/session_creation_check.dart';
 import '../../service/sessions_write_service.dart';
 import 'repeat_session_calendar_sheet.dart';
 import '../../../../shared/utils/date_labels.dart';
@@ -222,6 +225,33 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
     });
   }
 
+  bool get _isTrainerRole =>
+      ref.read(currentRoleProvider).valueOrNull == AppRole.trainer;
+
+  /// Seçili üyeleri, listenin EN GÜNCEL hâliyle (kalan hak seçimden sonra
+  /// değişmiş olabilir) kontrol eder.
+  SessionCreationBlock? _blockForSelection(AdminTrainerSummary trainer) {
+    final latest = {
+      for (final m in ref.read(adminMembersControllerProvider)) m.id: m,
+    };
+    final selected = _isDuet ? _duetMembers : [_member!];
+    return sessionCreationBlockFor(
+      members: [for (final m in selected) latest[m.id] ?? m],
+      trainerId: trainer.id,
+      isTrainerRole: _isTrainerRole,
+    );
+  }
+
+  String _blockMessage(SessionCreationBlock block) {
+    final key = switch (block.reason) {
+      SessionCreationBlockReason.memberOfAnotherTrainer =>
+        RemoteConfigKeys.sessionsCreateMemberOtherTrainerError,
+      SessionCreationBlockReason.noSessionsLeft =>
+        RemoteConfigKeys.sessionsCreateMemberNoSessionsError,
+    };
+    return ref.read(rcTextProvider(key)).replaceAll('{name}', block.memberName);
+  }
+
   Future<void> _create() async {
     if (!await ensureSubscriptionAllowsWrite(context, ref)) return;
     final trainer = _resolveTrainer(ref.read(adminTrainersControllerProvider));
@@ -232,6 +262,11 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
           rcTextProvider(RemoteConfigKeys.sessionsCreateDuetMinMembersError),
         );
       });
+      return;
+    }
+    final block = _blockForSelection(trainer);
+    if (block != null) {
+      setState(() => _errorMessage = _blockMessage(block));
       return;
     }
     setState(() {
@@ -265,6 +300,7 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
     var hasPastDatetime = false;
     var hasUnknownError = false;
     var hasTrainerConflict = false;
+    var hasPermissionDenied = false;
     for (final date in allDates) {
       final startTime = DateTime(
         date.year,
@@ -338,7 +374,15 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
             RemoteConfigKeys.sessionsSkipReasonUnknownError,
           ),
         );
-        hasUnknownError = true;
+        // Yetki reddi ayrı mesajla gösteriliyor. Ön kontrol (bkz.
+        // _blockForSelection) antrenör/üye eşleşmesini zaten yakalıyor;
+        // buraya düşmesi cihazdaki üye verisinin güncel olmadığı ya da
+        // kuralların başka bir sebeple reddettiği anlamına gelir.
+        if (error is FirebaseException && error.code == 'permission-denied') {
+          hasPermissionDenied = true;
+        } else {
+          hasUnknownError = true;
+        }
       }
     }
 
@@ -388,6 +432,12 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
                   ),
                 )
                 .replaceAll('{name}', trainer.name)
+          : hasPermissionDenied
+          ? ref.read(
+              rcTextProvider(
+                RemoteConfigKeys.sessionsCreatePermissionDeniedError,
+              ),
+            )
           : hasUnknownError
           ? ref.read(
               rcTextProvider(RemoteConfigKeys.sessionsCreateGenericError),
@@ -406,9 +456,14 @@ class _CreateSessionSheetState extends ConsumerState<_CreateSessionSheet> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final typography = context.appTypography;
-    final members = ref.watch(adminMembersControllerProvider);
     final trainers = ref.watch(adminTrainersControllerProvider);
     final trainer = _resolveTrainer(trainers);
+    final members = pickableMembersFor(
+      members: ref.watch(adminMembersControllerProvider),
+      trainerId: trainer?.id,
+      isTrainerRole:
+          ref.watch(currentRoleProvider).valueOrNull == AppRole.trainer,
+    );
     final trainerLocked = widget.lockedTrainerId != null;
 
     return Padding(

@@ -1245,6 +1245,12 @@ abstract final class RemoteConfigKeys {
       'lbl_sessions_create_duet_members_summary';
   static const sessionsCreateDuetMinMembersError =
       'lbl_sessions_create_duet_min_members_error';
+  static const sessionsCreateMemberOtherTrainerError =
+      'lbl_sessions_create_member_other_trainer_error';
+  static const sessionsCreateMemberNoSessionsError =
+      'lbl_sessions_create_member_no_sessions_error';
+  static const sessionsCreatePermissionDeniedError =
+      'lbl_sessions_create_permission_denied_error';
   static const sessionsCreateRepeatLabel = 'lbl_sessions_create_repeat_label';
   static const sessionsCreateRepeatDaysSelected =
       'lbl_sessions_create_repeat_days_selected';
@@ -2415,6 +2421,12 @@ class RemoteConfigService {
     'lbl_sessions_create_duet_members_summary_tr': '{count} üye seçildi',
     'lbl_sessions_create_duet_min_members_error_tr':
         'Düet ders için en az 2 üye seçmelisin.',
+    'lbl_sessions_create_member_other_trainer_error_tr':
+        '{name} başka bir antrenöre bağlı. Bu üyeye seansı kendi antrenörü ya da salon yöneticisi oluşturabilir.',
+    'lbl_sessions_create_member_no_sessions_error_tr':
+        '{name} için planlanabilir ders kalmadı. Önce yeni bir paket tanımlayın.',
+    'lbl_sessions_create_permission_denied_error_tr':
+        'Bu üye için seans oluşturma yetkin yok.',
     'lbl_sessions_create_repeat_label_tr': 'Tekrarla',
     'lbl_sessions_create_repeat_days_selected_tr': '{count} gün seçildi',
     'lbl_sessions_create_submit_button_tr': 'Oluştur',
@@ -3292,6 +3304,12 @@ class RemoteConfigService {
     'lbl_sessions_create_duet_members_summary_en': '{count} members selected',
     'lbl_sessions_create_duet_min_members_error_en':
         'Select at least 2 members for a duet class.',
+    'lbl_sessions_create_member_other_trainer_error_en':
+        '{name} is assigned to another trainer. Only their own trainer or the gym admin can create sessions for them.',
+    'lbl_sessions_create_member_no_sessions_error_en':
+        '{name} has no sessions left to schedule. Add a new package first.',
+    'lbl_sessions_create_permission_denied_error_en':
+        'You don\'t have permission to create sessions for this member.',
     'lbl_sessions_create_repeat_label_en': 'Repeat',
     'lbl_sessions_create_repeat_days_selected_en': '{count} days selected',
     'lbl_sessions_create_submit_button_en': 'Create',

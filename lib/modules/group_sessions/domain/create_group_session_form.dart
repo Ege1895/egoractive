@@ -30,6 +30,12 @@ class CreateGroupSessionForm with _$CreateGroupSessionForm {
     /// izin verir (bkz. `create_group_session_panel.dart`'taki antrenör
     /// seçim sheet'i).
     @Default(<String>[]) List<String> trainerIds,
+
+    /// [trainerIds] ile aynı sırada antrenör adları — seçim anında
+    /// saklanıyor. Kaydederken adları salonun antrenör listesinden yeniden
+    /// aramak hataydı: seçim sheet'i kapanınca o liste bellekten atılıyor,
+    /// "Oluştur"da boş geliyor ve ders antrenörsüz kaydediliyordu.
+    @Default(<String>[]) List<String> trainerNames,
     @Default(false) bool isSubmitting,
     String? titleError,
     String? dateError,

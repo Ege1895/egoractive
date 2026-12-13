@@ -5836,6 +5836,42 @@
       },
       "valueType": "STRING"
     },
+    "lbl_sessions_create_member_other_trainer_error_tr": {
+      "defaultValue": {
+        "value": "{name} başka bir antrenöre bağlı. Bu üyeye seansı kendi antrenörü ya da salon yöneticisi oluşturabilir."
+      },
+      "valueType": "STRING"
+    },
+    "lbl_sessions_create_member_other_trainer_error_en": {
+      "defaultValue": {
+        "value": "{name} is assigned to another trainer. Only their own trainer or the gym admin can create sessions for them."
+      },
+      "valueType": "STRING"
+    },
+    "lbl_sessions_create_member_no_sessions_error_tr": {
+      "defaultValue": {
+        "value": "{name} için planlanabilir ders kalmadı. Önce yeni bir paket tanımlayın."
+      },
+      "valueType": "STRING"
+    },
+    "lbl_sessions_create_member_no_sessions_error_en": {
+      "defaultValue": {
+        "value": "{name} has no sessions left to schedule. Add a new package first."
+      },
+      "valueType": "STRING"
+    },
+    "lbl_sessions_create_permission_denied_error_tr": {
+      "defaultValue": {
+        "value": "Bu üye için seans oluşturma yetkin yok."
+      },
+      "valueType": "STRING"
+    },
+    "lbl_sessions_create_permission_denied_error_en": {
+      "defaultValue": {
+        "value": "You don't have permission to create sessions for this member."
+      },
+      "valueType": "STRING"
+    },
     "lbl_sessions_create_repeat_label_tr": {
       "defaultValue": {
         "value": "Tekrarla"

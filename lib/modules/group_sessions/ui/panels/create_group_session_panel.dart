@@ -897,7 +897,21 @@ void _pickTrainers(
                       rcTextProvider(RemoteConfigKeys.commonTamamButton),
                     ),
                     onPressed: () {
-                      controller.setTrainerIds(selectedIds.toList());
+                      // Listede (henüz) olmayan ama formda zaten seçili
+                      // duran antrenörler (ör. düzenlemede liste yüklenmeden
+                      // "Tamam"a basıldıysa) kayıtlı adlarıyla korunur.
+                      final knownIds = {for (final t in allTrainers) t.id};
+                      controller.setTrainerSelection(
+                        trainerIds: [
+                          for (final t in allTrainers)
+                            if (selectedIds.contains(t.id)) t.id,
+                          for (final id in form.trainerIds)
+                            if (selectedIds.contains(id) &&
+                                !knownIds.contains(id))
+                              id,
+                        ],
+                        knownTrainers: allTrainers,
+                      );
                       Navigator.of(sheetContext).pop();
                     },
                   ),

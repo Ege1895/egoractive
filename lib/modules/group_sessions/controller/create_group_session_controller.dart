@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/remote_config/remote_config_service.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../trainers/controller/admin_trainers_controller.dart';
+import '../../trainers/domain/admin_trainer_summary.dart';
 import '../domain/create_group_session_form.dart';
 import '../repository/create_group_session_repository.dart';
 import '../service/group_sessions_write_service.dart';
@@ -73,6 +74,9 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
         trainerIds:
             (data['trainerIds'] as List?)?.whereType<String>().toList() ??
             const [],
+        trainerNames:
+            (data['trainerNames'] as List?)?.whereType<String>().toList() ??
+            const [],
         studioName: (data['studioName'] as String?) ?? '',
         selectedDate: DateTime(startTime.year, startTime.month, startTime.day),
         startTime:
@@ -102,8 +106,28 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
   bool get isDescriptionOverLimit =>
       state.description.length > state.descriptionMaxChars;
 
-  void setTrainerIds(List<String> trainerIds) =>
-      state = state.copyWith(trainerIds: trainerIds);
+  /// Seçilen antrenörlerin hem id'si hem adı birlikte saklanır (bkz.
+  /// [CreateGroupSessionForm.trainerNames]). Ad, önce [knownTrainers]'tan,
+  /// yoksa formda zaten kayıtlı olandan alınır.
+  void setTrainerSelection({
+    required List<String> trainerIds,
+    required List<AdminTrainerSummary> knownTrainers,
+  }) {
+    final previousNames = {
+      for (var i = 0; i < state.trainerIds.length; i++)
+        if (i < state.trainerNames.length)
+          state.trainerIds[i]: state.trainerNames[i],
+    };
+    state = state.copyWith(
+      trainerIds: trainerIds,
+      trainerNames: [
+        for (final id in trainerIds)
+          knownTrainers.where((t) => t.id == id).firstOrNull?.name ??
+              previousNames[id] ??
+              '',
+      ],
+    );
+  }
 
   void setStudioName(String studioName) =>
       state = state.copyWith(studioName: studioName);
@@ -200,11 +224,16 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
       }
 
       // Atanan antrenör(ler) opsiyonel — admin hiç seçmediyse boş liste
-      // gönderilir, grup dersi yine oluşturulur.
+      // gönderilir, grup dersi yine oluşturulur. Adlar seçim anında
+      // saklananlardan geliyor; eksik kalan bir ad (ör. eski bir kayıtta
+      // trainerNames yoksa) o an yüklüyse antrenör listesinden tamamlanıyor.
+      // Antrenör ASLA ad bulunamadı diye düşürülmüyor.
       final allTrainers = ref.read(adminTrainersControllerProvider);
-      final selectedTrainers = allTrainers
-          .where((t) => state.trainerIds.contains(t.id))
-          .toList(growable: false);
+      final selectedTrainers = selectedTrainersFor(
+        trainerIds: state.trainerIds,
+        storedNames: state.trainerNames,
+        knownTrainers: allTrainers,
+      );
 
       final service = ref.read(groupSessionsWriteServiceProvider);
       final editingId = state.editingId;
@@ -214,8 +243,8 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
           groupSessionId: editingId,
           title: title,
           description: state.description.trim(),
-          trainerIds: selectedTrainers.map((t) => t.id).toList(),
-          trainerNames: selectedTrainers.map((t) => t.name).toList(),
+          trainerIds: [for (final t in selectedTrainers) t.id],
+          trainerNames: [for (final t in selectedTrainers) t.name],
           studioName: state.studioName,
           startTime: startTimes.first,
           durationMinutes: state.durationMinutes,
@@ -228,8 +257,8 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
             gymId: gymId,
             title: title,
             description: state.description.trim(),
-            trainerIds: selectedTrainers.map((t) => t.id).toList(),
-            trainerNames: selectedTrainers.map((t) => t.name).toList(),
+            trainerIds: [for (final t in selectedTrainers) t.id],
+            trainerNames: [for (final t in selectedTrainers) t.name],
             studioName: state.studioName,
             startTime: startTime,
             durationMinutes: state.durationMinutes,
@@ -278,4 +307,28 @@ class CreateGroupSessionController extends _$CreateGroupSessionController {
       return false;
     }
   }
+}
+
+/// Kaydedilecek antrenörleri [trainerIds] sırasıyla döndürür. Ad önce
+/// [storedNames]'ten, yoksa [knownTrainers]'tan alınır; ikisinde de yoksa
+/// boş ad ile yine de döner — seçilmiş bir antrenör hiçbir durumda
+/// sessizce düşürülmez.
+List<({String id, String name})> selectedTrainersFor({
+  required List<String> trainerIds,
+  required List<String> storedNames,
+  required List<AdminTrainerSummary> knownTrainers,
+}) {
+  return [
+    for (var i = 0; i < trainerIds.length; i++)
+      (
+        id: trainerIds[i],
+        name: i < storedNames.length && storedNames[i].isNotEmpty
+            ? storedNames[i]
+            : knownTrainers
+                      .where((t) => t.id == trainerIds[i])
+                      .firstOrNull
+                      ?.name ??
+                  '',
+      ),
+  ];
 }

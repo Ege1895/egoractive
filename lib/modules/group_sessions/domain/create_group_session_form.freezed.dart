@@ -42,6 +42,12 @@ mixin _$CreateGroupSessionForm {
   /// izin verir (bkz. `create_group_session_panel.dart`'taki antrenör
   /// seçim sheet'i).
   List<String> get trainerIds => throw _privateConstructorUsedError;
+
+  /// [trainerIds] ile aynı sırada antrenör adları — seçim anında
+  /// saklanıyor. Kaydederken adları salonun antrenör listesinden yeniden
+  /// aramak hataydı: seçim sheet'i kapanınca o liste bellekten atılıyor,
+  /// "Oluştur"da boş geliyor ve ders antrenörsüz kaydediliyordu.
+  List<String> get trainerNames => throw _privateConstructorUsedError;
   bool get isSubmitting => throw _privateConstructorUsedError;
   String? get titleError => throw _privateConstructorUsedError;
   String? get dateError => throw _privateConstructorUsedError;
@@ -83,6 +89,7 @@ abstract class $CreateGroupSessionFormCopyWith<$Res> {
     String description,
     int descriptionMaxChars,
     List<String> trainerIds,
+    List<String> trainerNames,
     bool isSubmitting,
     String? titleError,
     String? dateError,
@@ -123,6 +130,7 @@ class _$CreateGroupSessionFormCopyWithImpl<
     Object? description = null,
     Object? descriptionMaxChars = null,
     Object? trainerIds = null,
+    Object? trainerNames = null,
     Object? isSubmitting = null,
     Object? titleError = freezed,
     Object? dateError = freezed,
@@ -181,6 +189,10 @@ class _$CreateGroupSessionFormCopyWithImpl<
                 ? _value.trainerIds
                 : trainerIds // ignore: cast_nullable_to_non_nullable
                       as List<String>,
+            trainerNames: null == trainerNames
+                ? _value.trainerNames
+                : trainerNames // ignore: cast_nullable_to_non_nullable
+                      as List<String>,
             isSubmitting: null == isSubmitting
                 ? _value.isSubmitting
                 : isSubmitting // ignore: cast_nullable_to_non_nullable
@@ -237,6 +249,7 @@ abstract class _$$CreateGroupSessionFormImplCopyWith<$Res>
     String description,
     int descriptionMaxChars,
     List<String> trainerIds,
+    List<String> trainerNames,
     bool isSubmitting,
     String? titleError,
     String? dateError,
@@ -274,6 +287,7 @@ class __$$CreateGroupSessionFormImplCopyWithImpl<$Res>
     Object? description = null,
     Object? descriptionMaxChars = null,
     Object? trainerIds = null,
+    Object? trainerNames = null,
     Object? isSubmitting = null,
     Object? titleError = freezed,
     Object? dateError = freezed,
@@ -332,6 +346,10 @@ class __$$CreateGroupSessionFormImplCopyWithImpl<$Res>
             ? _value._trainerIds
             : trainerIds // ignore: cast_nullable_to_non_nullable
                   as List<String>,
+        trainerNames: null == trainerNames
+            ? _value._trainerNames
+            : trainerNames // ignore: cast_nullable_to_non_nullable
+                  as List<String>,
         isSubmitting: null == isSubmitting
             ? _value.isSubmitting
             : isSubmitting // ignore: cast_nullable_to_non_nullable
@@ -381,6 +399,7 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
     this.description = '',
     this.descriptionMaxChars = 500,
     final List<String> trainerIds = const <String>[],
+    final List<String> trainerNames = const <String>[],
     this.isSubmitting = false,
     this.titleError,
     this.dateError,
@@ -389,7 +408,8 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
     this.isLoadingForEdit = false,
     this.isCancelling = false,
   }) : _repeatDates = repeatDates,
-       _trainerIds = trainerIds;
+       _trainerIds = trainerIds,
+       _trainerNames = trainerNames;
 
   @override
   final String title;
@@ -453,6 +473,24 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
     return EqualUnmodifiableListView(_trainerIds);
   }
 
+  /// [trainerIds] ile aynı sırada antrenör adları — seçim anında
+  /// saklanıyor. Kaydederken adları salonun antrenör listesinden yeniden
+  /// aramak hataydı: seçim sheet'i kapanınca o liste bellekten atılıyor,
+  /// "Oluştur"da boş geliyor ve ders antrenörsüz kaydediliyordu.
+  final List<String> _trainerNames;
+
+  /// [trainerIds] ile aynı sırada antrenör adları — seçim anında
+  /// saklanıyor. Kaydederken adları salonun antrenör listesinden yeniden
+  /// aramak hataydı: seçim sheet'i kapanınca o liste bellekten atılıyor,
+  /// "Oluştur"da boş geliyor ve ders antrenörsüz kaydediliyordu.
+  @override
+  @JsonKey()
+  List<String> get trainerNames {
+    if (_trainerNames is EqualUnmodifiableListView) return _trainerNames;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_trainerNames);
+  }
+
   @override
   @JsonKey()
   final bool isSubmitting;
@@ -479,7 +517,7 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
 
   @override
   String toString() {
-    return 'CreateGroupSessionForm(title: $title, startTime: $startTime, durationMinutes: $durationMinutes, selectedDate: $selectedDate, repeatDates: $repeatDates, capacity: $capacity, capacityMax: $capacityMax, onlineBookingEnabled: $onlineBookingEnabled, studioName: $studioName, description: $description, descriptionMaxChars: $descriptionMaxChars, trainerIds: $trainerIds, isSubmitting: $isSubmitting, titleError: $titleError, dateError: $dateError, errorMessage: $errorMessage, editingId: $editingId, isLoadingForEdit: $isLoadingForEdit, isCancelling: $isCancelling)';
+    return 'CreateGroupSessionForm(title: $title, startTime: $startTime, durationMinutes: $durationMinutes, selectedDate: $selectedDate, repeatDates: $repeatDates, capacity: $capacity, capacityMax: $capacityMax, onlineBookingEnabled: $onlineBookingEnabled, studioName: $studioName, description: $description, descriptionMaxChars: $descriptionMaxChars, trainerIds: $trainerIds, trainerNames: $trainerNames, isSubmitting: $isSubmitting, titleError: $titleError, dateError: $dateError, errorMessage: $errorMessage, editingId: $editingId, isLoadingForEdit: $isLoadingForEdit, isCancelling: $isCancelling)';
   }
 
   @override
@@ -514,6 +552,10 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
               other._trainerIds,
               _trainerIds,
             ) &&
+            const DeepCollectionEquality().equals(
+              other._trainerNames,
+              _trainerNames,
+            ) &&
             (identical(other.isSubmitting, isSubmitting) ||
                 other.isSubmitting == isSubmitting) &&
             (identical(other.titleError, titleError) ||
@@ -545,6 +587,7 @@ class _$CreateGroupSessionFormImpl implements _CreateGroupSessionForm {
     description,
     descriptionMaxChars,
     const DeepCollectionEquality().hash(_trainerIds),
+    const DeepCollectionEquality().hash(_trainerNames),
     isSubmitting,
     titleError,
     dateError,
@@ -581,6 +624,7 @@ abstract class _CreateGroupSessionForm implements CreateGroupSessionForm {
     final String description,
     final int descriptionMaxChars,
     final List<String> trainerIds,
+    final List<String> trainerNames,
     final bool isSubmitting,
     final String? titleError,
     final String? dateError,
@@ -627,6 +671,13 @@ abstract class _CreateGroupSessionForm implements CreateGroupSessionForm {
   /// seçim sheet'i).
   @override
   List<String> get trainerIds;
+
+  /// [trainerIds] ile aynı sırada antrenör adları — seçim anında
+  /// saklanıyor. Kaydederken adları salonun antrenör listesinden yeniden
+  /// aramak hataydı: seçim sheet'i kapanınca o liste bellekten atılıyor,
+  /// "Oluştur"da boş geliyor ve ders antrenörsüz kaydediliyordu.
+  @override
+  List<String> get trainerNames;
   @override
   bool get isSubmitting;
   @override
