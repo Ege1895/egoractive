@@ -26,16 +26,7 @@ export { sendSessionCompletionTask } from "./tasks/send-session-completion-task"
 export { sendTrainerSessionReminderTask } from "./tasks/send-trainer-session-reminder-task";
 export { sendEventReminderTask } from "./tasks/send-event-reminder-task";
 export { sendGroupSessionReminderTask } from "./tasks/send-group-session-reminder-task";
-export { badgeCheck } from "./scheduled/badge-check";
-export { weeklyGymReport } from "./scheduled/weekly-gym-report";
-export { monthlyGymReport } from "./scheduled/monthly-gym-report";
-export { feedbackReminderCheck } from "./scheduled/feedback-reminder-check";
-export { monthlyFeedbackSummary } from "./scheduled/monthly-feedback-summary";
-export { weeklySubscriberSummary } from "./scheduled/weekly-subscriber-summary";
-export { trialExpiryCheck } from "./scheduled/trial-expiry-check";
-export { refreshRemoteConfigCache } from "./scheduled/refresh-remote-config-cache";
-export { subscriptionRenewalCheck } from "./scheduled/subscription-renewal-check";
-export { recurringExpenseCheck } from "./scheduled/recurring-expense-check";
+export { hourlyJobs } from "./scheduled/hourly-jobs";
 export { appleServerNotifications } from "./http/apple-server-notifications";
 export { resetGymSubscription } from "./http/reset-gym-subscription";
 export { googlePlayRtdn } from "./pubsub/google-play-rtdn";

@@ -1,6 +1,5 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { RemoteConfigTemplate } from "firebase-admin/remote-config";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { mapWithConcurrency } from "../shared/concurrency";
@@ -86,11 +85,11 @@ export function membershipMonthsSince(createdAt: FirebaseFirestore.Timestamp | u
 }
 
 /**
- * Her gün 03:00'te çalışır: her üye için ders/grup dersi/etkinlik katılım
- * sayılarını ve üyelik süresini hesaplar, `cfg_badge_criteria`deki eşikleri
+ * Her gün 06:00'da (İstanbul; 03:00 UTC) çalışır: her üye için ders/grup
+ * dersi/etkinlik katılım sayılarını ve üyelik süresini hesaplar, `cfg_badge_criteria`deki eşikleri
  * geçen ama henüz `users/{uid}.badges` içinde olmayan rozetleri ekler.
  */
-export const badgeCheck = onSchedule("every day 03:00", withFailureAlerting("badgeCheck", async () => {
+export const badgeCheck = withFailureAlerting("badgeCheck", async () => {
   const db = getFirestore();
 
   let template: RemoteConfigTemplate;
@@ -139,4 +138,4 @@ export const badgeCheck = onSchedule("every day 03:00", withFailureAlerting("bad
     await memberDoc.ref.update({ badges: [...existingBadgeIds, ...newlyEarned] });
     logger.info(`Üye ${uid} yeni rozet kazandı: ${newlyEarned.join(", ")}`);
   });
-}));
+});

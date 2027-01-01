@@ -6,7 +6,6 @@ import {
   WriteBatch,
   getFirestore,
 } from "firebase-admin/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { expensesCollection } from "../shared/firestore-paths";
@@ -49,12 +48,9 @@ const copyHourLocal = 12;
  * Kopyalar `recurring: false` ile yazılır: aksi halde kopya da şablon sayılıp
  * bir sonraki ay kendi kopyasını üretir ve zincir katlanarak büyürdü.
  */
-export const recurringExpenseCheck = onSchedule(
-  { schedule: "every 24 hours", timeZone: "Europe/Istanbul" },
-  withFailureAlerting("recurringExpenseCheck", async () => {
-    await materializeRecurringExpenses();
-  }),
-);
+export const recurringExpenseCheck = withFailureAlerting("recurringExpenseCheck", async () => {
+  await materializeRecurringExpenses();
+});
 
 /**
  * Asıl iş — `onSchedule` sarmalayıcısından ayrı tutuldu ki emulator'a karşı

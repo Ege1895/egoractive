@@ -1,5 +1,4 @@
 import { getFirestore } from "firebase-admin/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { previousMonthRange } from "../shared/monthly-schedule";
@@ -27,9 +26,7 @@ import {
  * kapsanan tarih aralığı. Hesaplama, aynı aggregation fonksiyonlarıyla
  * (F5-7) ay aralığı verilerek paylaşılıyor.
  */
-export const monthlyGymReport = onSchedule(
-  { schedule: "0 6 1 * *", timeZone: "Europe/Istanbul" },
-  withFailureAlerting("monthlyGymReport", async () => {
+export const monthlyGymReport = withFailureAlerting("monthlyGymReport", async () => {
   const db = getFirestore();
   const now = new Date();
 
@@ -97,4 +94,4 @@ export const monthlyGymReport = onSchedule(
       currency,
     });
   }
-}));
+});

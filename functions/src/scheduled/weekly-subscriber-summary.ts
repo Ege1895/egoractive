@@ -1,6 +1,5 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { RemoteConfigTemplate } from "firebase-admin/remote-config";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { formatDateTr, formatWeekRangeTr } from "../shared/format";
@@ -28,7 +27,7 @@ function readIntParam(template: RemoteConfigTemplate, key: string, fallback: num
  * salonların abonelik durumunu özetleyip Egora Games'in kendi mailine
  * (sabit adres, salon bazlı değil) gönderir.
  */
-export const weeklySubscriberSummary = onSchedule("every 60 minutes", withFailureAlerting("weeklySubscriberSummary", async () => {
+export const weeklySubscriberSummary = withFailureAlerting("weeklySubscriberSummary", async () => {
   const now = new Date();
 
   let template: RemoteConfigTemplate;
@@ -68,4 +67,4 @@ export const weeklySubscriberSummary = onSchedule("every 60 minutes", withFailur
   });
 
   logger.info(`Haftalık abone özeti gönderildi: ${rows.length} salon.`);
-}));
+});

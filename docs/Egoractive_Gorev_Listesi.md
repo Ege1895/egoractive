@@ -559,6 +559,9 @@ Production cold start ölçümleri (`Starting new instance` → `STARTUP TCP pro
 
 **❌ 5c — `weeklySubscriberSummary` saatlik tetikleme: ATLANDI.** Ayda 720 çalışma, her biri 1 ucuz Firestore point-read (RC cache dokümanı). Ücretsiz kotanın çok altında, kullanıcıya görünen hiçbir etkisi yok. Schedule'ı seyrekleştirmek RC ile saat ayarlama esnekliğini (LiveOps) azaltırdı — takas değmez.
 
+**🔁 5c güncellemesi (2027-01-01) — 10 zamanlanmış iş tek `hourlyJobs` fonksiyonunda birleştirildi.** Gerekçe çalışma sayısı değil, Cloud Scheduler'ın **görev başına** ücreti (görev başına ayda 0,10 $; yalnız 3 görev ücretsiz ve bu sınır faturalandırma hesabı başına, yani Keepers Of Light ile ortak). Saatler `functions/src/shared/hourly-jobs-schedule.ts`'te. Saati kayanlar: tekrarlı gider, deneme süresi ve abonelik kontrolü 21:45 → 22:00 (İstanbul); haftalık abone özeti ve Remote Config yenilemesi :46 yerine saat başı.
+Canlıya alma: 06:00, 10:00 ve 22:00 (İstanbul) dışında, saat başından uzakta `firebase deploy --only functions --project egoractive-e92bd`; CLI eski 10 fonksiyonu silmeyi sorunca onaylanır. Silinmezlerse raporlar ve bildirimler İKİ KEZ gider. Sonra `gcloud scheduler jobs list --project egoractive-e92bd --location us-central1` tek görev göstermeli. Bu değişiklik `main`'e girmeden başka daldan deploy yapılırsa eski 10 görev geri gelir.
+
 **❌ 5d — `recordSuccess` ekstra okuması: ATLANDI, kritik yolda DEĞİL.** Doğrulandı: `withFailureAlerting` yalnızca scheduled/task/trigger fonksiyonlarını sarıyor. Kullanıcının BEKLEDİĞİ callable'ların (`startLogin`, `verifyLoginOtp`, `listPartnerGyms`, `signupGymAdmin`) hiçbiri sarılı değil — yani bu ekstra okuma hiçbir zaman kullanıcının beklediği sürenin parçası olmuyor. Trigger'lar zaten yazma işleminden SONRA, asenkron çalışıyor.
 
 <details>
