@@ -1,6 +1,5 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { RemoteConfigTemplate } from "firebase-admin/remote-config";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { withFailureAlerting } from "../shared/function-health";
@@ -21,7 +20,7 @@ function readIntParam(template: RemoteConfigTemplate, key: string, fallback: num
  * `subscription_write_gate.dart` aynı durumu proaktif olarak kontrol edip
  * "aboneliğini yenile" uyarısını gösterir.
  */
-export const trialExpiryCheck = onSchedule("every 24 hours", withFailureAlerting("trialExpiryCheck", async () => {
+export const trialExpiryCheck = withFailureAlerting("trialExpiryCheck", async () => {
   const db = getFirestore();
   const snapshot = await db.collection("gyms").where("subscriptionStatus", "==", "trial").get();
   if (snapshot.empty) return;
@@ -53,4 +52,4 @@ export const trialExpiryCheck = onSchedule("every 24 hours", withFailureAlerting
     await batch.commit();
     logger.info(`${expiredCount} salonun deneme süresi doldu, 'expired' durumuna geçirildi.`);
   }
-}));
+});

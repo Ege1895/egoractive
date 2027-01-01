@@ -1,5 +1,4 @@
 import { getFirestore } from "firebase-admin/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { REPORTS_DEEP_LINK } from "../shared/deep-links";
@@ -35,9 +34,7 @@ import { previousWeekRange } from "../shared/weekly-schedule";
  * (`weeklySubscriberSummary` hâlâ aynı RC parametrelerini okuyor — o
  * fonksiyon bilerek dokunulmadı.)
  */
-export const weeklyGymReport = onSchedule(
-  { schedule: "0 6 * * 1", timeZone: "Europe/Istanbul" },
-  withFailureAlerting("weeklyGymReport", async () => {
+export const weeklyGymReport = withFailureAlerting("weeklyGymReport", async () => {
   const db = getFirestore();
   const now = new Date();
 
@@ -106,4 +103,4 @@ export const weeklyGymReport = onSchedule(
       currency,
     });
   }
-}));
+});

@@ -1,5 +1,4 @@
 import { getFirestore } from "firebase-admin/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { withFailureAlerting } from "../shared/function-health";
@@ -56,46 +55,43 @@ function buildHtml(
  * paylaşır — ikisi de tek bir RC kontrolü yerine kendi mantığını (sabit
  * gün vs. ayın son günü) bağımsız uyguluyor.
  */
-export const monthlyFeedbackSummary = onSchedule(
-  { schedule: "every day 10:00", timeZone: "Europe/Istanbul" },
-  withFailureAlerting("monthlyFeedbackSummary", async () => {
-    const now = new Date();
-    if (!isLastDayOfMonth(now)) return;
+export const monthlyFeedbackSummary = withFailureAlerting("monthlyFeedbackSummary", async () => {
+  const now = new Date();
+  if (!isLastDayOfMonth(now)) return;
 
-    const db = getFirestore();
-    const { monthStart, monthEnd } = currentMonthRange(now);
+  const db = getFirestore();
+  const { monthStart, monthEnd } = currentMonthRange(now);
 
-    const gymsSnapshot = await db.collection("gyms").get();
-    for (const gymDoc of gymsSnapshot.docs) {
-      const data = gymDoc.data();
-      const email = (data.reportEmails?.gym as string | undefined)?.trim();
-      if (!email) {
-        logger.info(`Salon ${gymDoc.id} için rapor e-postası ayarlanmamış, aylık feedback özeti atlandı.`);
-        continue;
-      }
-
-      const snapshot = await db
-        .collection("feedback")
-        .where("gymId", "==", gymDoc.id)
-        .where("createdAt", ">=", monthStart)
-        .where("createdAt", "<", monthEnd)
-        .get();
-
-      const timeZone = safeTimeZone(data.timeZone as string | undefined);
-      const locale = resolveNotificationLocale(timeZone);
-      const copy = COPY[locale];
-      const monthLabel = formatMonthInZone(monthStart, timeZone, locale);
-      const gymName = (data.name as string | undefined) ?? copy.fallbackGymName;
-
-      const totalCount = snapshot.size;
-      const totalStars = snapshot.docs.reduce((sum, doc) => sum + ((doc.data().stars as number | undefined) ?? 0), 0);
-      const average = totalCount === 0 ? 0 : totalStars / totalCount;
-
-      await queueEmail({
-        to: email,
-        subject: `${gymName} · ${copy.subjectSuffix}`,
-        html: buildHtml(gymName, monthLabel, average, totalCount, locale),
-      });
+  const gymsSnapshot = await db.collection("gyms").get();
+  for (const gymDoc of gymsSnapshot.docs) {
+    const data = gymDoc.data();
+    const email = (data.reportEmails?.gym as string | undefined)?.trim();
+    if (!email) {
+      logger.info(`Salon ${gymDoc.id} için rapor e-postası ayarlanmamış, aylık feedback özeti atlandı.`);
+      continue;
     }
-  }),
-);
+
+    const snapshot = await db
+      .collection("feedback")
+      .where("gymId", "==", gymDoc.id)
+      .where("createdAt", ">=", monthStart)
+      .where("createdAt", "<", monthEnd)
+      .get();
+
+    const timeZone = safeTimeZone(data.timeZone as string | undefined);
+    const locale = resolveNotificationLocale(timeZone);
+    const copy = COPY[locale];
+    const monthLabel = formatMonthInZone(monthStart, timeZone, locale);
+    const gymName = (data.name as string | undefined) ?? copy.fallbackGymName;
+
+    const totalCount = snapshot.size;
+    const totalStars = snapshot.docs.reduce((sum, doc) => sum + ((doc.data().stars as number | undefined) ?? 0), 0);
+    const average = totalCount === 0 ? 0 : totalStars / totalCount;
+
+    await queueEmail({
+      to: email,
+      subject: `${gymName} · ${copy.subjectSuffix}`,
+      html: buildHtml(gymName, monthLabel, average, totalCount, locale),
+    });
+  }
+});

@@ -1,6 +1,5 @@
 import { Timestamp, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 
 import { applySubscriptionUpdate } from "../shared/apply-subscription-update";
@@ -9,6 +8,9 @@ import { verifyAppleTransaction, verifyGooglePurchase } from "../shared/subscrip
 
 const appleRootCertificatesBase64 = defineSecret("APPLE_ROOT_CA_CERTIFICATES_BASE64");
 const googlePlayServiceAccountJson = defineSecret("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
+
+/** Bu işi çalıştıran zamanlanmış fonksiyona (`hourly-jobs.ts`) bağlanması gereken secret'lar. */
+export const subscriptionRenewalSecrets = [appleRootCertificatesBase64, googlePlayServiceAccountJson];
 
 const LOOKAHEAD_MS = 24 * 60 * 60 * 1000;
 
@@ -26,58 +28,55 @@ const LOOKAHEAD_MS = 24 * 60 * 60 * 1000;
  * kaynak olarak kullanır (Bölüm 13: sistem kendi başına "birkaç gün daha
  * kullanabilir" kararı vermemeli — store ne diyorsa o).
  */
-export const subscriptionRenewalCheck = onSchedule(
-  { schedule: "every 24 hours", secrets: [appleRootCertificatesBase64, googlePlayServiceAccountJson] },
-  withFailureAlerting("subscriptionRenewalCheck", async () => {
-    const db = getFirestore();
-    const cutoff = Timestamp.fromMillis(Date.now() + LOOKAHEAD_MS);
+export const subscriptionRenewalCheck = withFailureAlerting("subscriptionRenewalCheck", async () => {
+  const db = getFirestore();
+  const cutoff = Timestamp.fromMillis(Date.now() + LOOKAHEAD_MS);
 
-    const snapshot = await db
-      .collection("gyms")
-      .where("subscriptionStatus", "in", ["trial", "active"])
-      .where("subscriptionExpiresAt", "<=", cutoff)
-      .get();
+  const snapshot = await db
+    .collection("gyms")
+    .where("subscriptionStatus", "in", ["trial", "active"])
+    .where("subscriptionExpiresAt", "<=", cutoff)
+    .get();
 
-    if (snapshot.empty) return;
+  if (snapshot.empty) return;
 
-    let checked = 0;
-    let updated = 0;
-    for (const doc of snapshot.docs) {
-      const data = doc.data();
-      const rawVerificationData = data.subscriptionLastVerificationData as string | undefined;
-      const platform = data.subscriptionLastVerificationPlatform as "ios" | "android" | undefined;
-      const productId = data.subscriptionProductId as string | undefined;
-      if (!rawVerificationData || !platform || !productId) continue;
+  let checked = 0;
+  let updated = 0;
+  for (const doc of snapshot.docs) {
+    const data = doc.data();
+    const rawVerificationData = data.subscriptionLastVerificationData as string | undefined;
+    const platform = data.subscriptionLastVerificationPlatform as "ios" | "android" | undefined;
+    const productId = data.subscriptionProductId as string | undefined;
+    if (!rawVerificationData || !platform || !productId) continue;
 
-      checked++;
-      try {
-        const verified =
-          platform === "ios"
-            ? await verifyAppleTransaction({
-                signedTransactionInfo: rawVerificationData,
-                productId,
-                rootCertificatesBase64: appleRootCertificatesBase64.value(),
-              })
-            : await verifyGooglePurchase({
-                purchaseToken: rawVerificationData,
-                productId,
-                serviceAccountJson: googlePlayServiceAccountJson.value(),
-              });
+    checked++;
+    try {
+      const verified =
+        platform === "ios"
+          ? await verifyAppleTransaction({
+              signedTransactionInfo: rawVerificationData,
+              productId,
+              rootCertificatesBase64: appleRootCertificatesBase64.value(),
+            })
+          : await verifyGooglePurchase({
+              purchaseToken: rawVerificationData,
+              productId,
+              serviceAccountJson: googlePlayServiceAccountJson.value(),
+            });
 
-        const newStatus = await applySubscriptionUpdate({
-          gymId: doc.id,
-          verified,
-          productId,
-          platform,
-          source: "reverify",
-          rawVerificationData,
-        });
-        if (newStatus !== data.subscriptionStatus) updated++;
-      } catch (error) {
-        logger.error(`subscriptionRenewalCheck: ${doc.id} için yeniden doğrulama başarısız oldu.`, error);
-      }
+      const newStatus = await applySubscriptionUpdate({
+        gymId: doc.id,
+        verified,
+        productId,
+        platform,
+        source: "reverify",
+        rawVerificationData,
+      });
+      if (newStatus !== data.subscriptionStatus) updated++;
+    } catch (error) {
+      logger.error(`subscriptionRenewalCheck: ${doc.id} için yeniden doğrulama başarısız oldu.`, error);
     }
+  }
 
-    logger.info(`subscriptionRenewalCheck: ${checked} salon kontrol edildi, ${updated} tanesinin durumu değişti.`);
-  }),
-);
+  logger.info(`subscriptionRenewalCheck: ${checked} salon kontrol edildi, ${updated} tanesinin durumu değişti.`);
+});
