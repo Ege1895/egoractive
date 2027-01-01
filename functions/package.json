@@ -15,7 +15,7 @@
     "migrate:gym-currency": "npm run build && node lib/scripts/migrate-gym-currency.js"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {
